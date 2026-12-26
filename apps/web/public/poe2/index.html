@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 — Équipement selon le guide</title>
+<meta name="description" content="Outil gratuit pour Path of Exile 2 : importe un guide, ton personnage et ton budget, puis ouvre des recherches déjà remplies sur le site de trade.">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family:"Alegreya Sans"; font-weight:400; font-display:swap; src:url("/poe2/fonts/alegreya-sans-latin-400-normal.woff2") format("woff2") }
+@font-face { font-family:"Alegreya Sans"; font-weight:500; font-display:swap; src:url("/poe2/fonts/alegreya-sans-latin-500-normal.woff2") format("woff2") }
+@font-face { font-family:"Alegreya Sans"; font-weight:700; font-display:swap; src:url("/poe2/fonts/alegreya-sans-latin-700-normal.woff2") format("woff2") }
+@font-face { font-family:"Alegreya SC"; font-weight:500; font-display:swap; src:url("/poe2/fonts/alegreya-sc-latin-500-normal.woff2") format("woff2") }
+@font-face { font-family:"Alegreya SC"; font-weight:700; font-display:swap; src:url("/poe2/fonts/alegreya-sc-latin-700-normal.woff2") format("woff2") }
+@font-face { font-family:"Grenze Gotisch"; font-weight:500; font-display:swap; src:url("/poe2/fonts/grenze-gotisch-latin-500-normal.woff2") format("woff2") }
+@font-face { font-family:"Grenze Gotisch"; font-weight:600; font-display:swap; src:url("/poe2/fonts/grenze-gotisch-latin-600-normal.woff2") format("woff2") }
+:root { --bone:#e6dccb; --ash:#a99f90; --bronze:#b98a4e; --bronze-lo:#5d4325; --coal:#0c0a0a; --stone:#151213; --bolt:#8fcbff; --rare:#f1e58a; --unique:#e08a45; --err:#ff9c86;
+  --display:"Grenze Gotisch","Palatino Linotype",Georgia,serif; --caps:"Alegreya SC","Palatino Linotype",Georgia,serif; --text:"Alegreya Sans","Segoe UI",sans-serif; color-scheme:dark }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+html { background:var(--coal); scrollbar-color:var(--bronze-lo) var(--coal) }
+body { margin:0; min-height:100vh; color:var(--bone); font:17px/1.45 var(--text); overflow-x:hidden }
+#bg, #fx { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
+#bg { z-index:-1 } #fx { z-index:50 }
+h1, h2, h3, p { margin:0 }
+h1, h2 { font-family:var(--display); font-weight:600; line-height:.95; text-wrap:balance; color:var(--bone); text-shadow:0 2px 0 #000,0 0 34px rgb(224 120 40/.38) }
+a { color:var(--bolt) }
+:focus-visible { outline:2px solid var(--bolt); outline-offset:3px }
+button, input, select { font:inherit; color:inherit }
+button { cursor:pointer }
+.quiet { background:none; border:0; padding:0 4px; min-height:44px; color:var(--ash); font-size:15px; text-decoration:underline; text-decoration-color:var(--bronze-lo); text-underline-offset:4px }
+.quiet:hover { color:var(--bone) }
+
+/* Cadre de métal : double filet et coins forgés */
+.frame { position:relative; background:linear-gradient(#1b1717f0,#0f0d0df5); border:1px solid #000; box-shadow:0 0 0 1px var(--bronze-lo),0 0 0 4px #0b0909,0 0 0 5px #3a2b1a,0 24px 60px #000b,inset 0 0 70px #000a }
+.frame::before, .frame::after { content:""; position:absolute; z-index:2; width:46px; height:46px; pointer-events:none; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none'%3E%3Cpath d='M2 46V14L14 2h32M8 46V18L18 8h28' stroke='%23b98a4e' stroke-width='1.6'/%3E%3Cpath d='M2 14 14 2l3 9-6 6z' fill='%235d4325' stroke='%23d9ab69'/%3E%3Cpath d='M20 14c8 0 6 8 14 8M14 20c0 8 8 6 8 14' stroke='%238a6538' stroke-width='1.4'/%3E%3C/svg%3E") }
+.frame::before { left:-8px; top:-8px } .frame::after { right:-8px; bottom:-8px; transform:rotate(180deg) }
+
+/* Accueil : l'autel */
+#intro { min-height:calc(100vh - 100px); display:grid; place-items:center; align-content:center; text-align:center; padding:32px 20px }
+#intro h1 { font-size:clamp(46px,8vw,104px) }
+#intro .lead { max-width:34em; margin:16px auto 0; color:#cfc4b3; font-size:19px }
+#altar { position:relative; display:grid; place-items:center; width:min(430px,86vw); aspect-ratio:1; margin-top:26px; cursor:pointer }
+#altar .in { position:relative; width:45%; display:grid; gap:6px }
+#altar strong { font:700 clamp(19px,5vw,24px)/1.1 var(--caps) } #altar small { font-size:15px; color:var(--ash); line-height:1.25 }
+#altar::before { content:""; position:absolute; inset:24%; border-radius:50%; background:radial-gradient(#e0702a55,#7a2a0a30 45%,transparent 70%); animation:breathe 3.6s ease-in-out infinite }
+svg.runes { position:absolute; inset:0; width:100%; height:100%; overflow:visible; fill:none; stroke:var(--bronze); stroke-width:1.1; stroke-linecap:round; filter:drop-shadow(0 0 7px #e0702a99); transition:stroke .4s,filter .4s }
+.runes path { vector-effect:non-scaling-stroke }
+.runes g { animation:turn 70s linear infinite } .runes .r2 { animation-duration:110s; animation-direction:reverse; opacity:.55 } .runes .r3 { animation-duration:44s }
+#altar:hover .runes, .over #altar .runes { stroke:#ffd9a0; filter:drop-shadow(0 0 14px #ff8a3a) }
+.over #altar { animation:rumble .18s linear infinite }
+#files { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none }
+body:has(#files:focus-visible) #altar { outline:2px solid var(--bolt); outline-offset:6px; border-radius:50% }
+.where { margin-top:22px; font-size:15px; color:var(--ash); overflow-wrap:anywhere }
+
+/* Feuille de personnage */
+main { max-width:1320px; margin:0 auto; padding:0 24px }
+.playing main { padding-bottom:40px }
+.top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:14px 32px; padding:34px 0 26px }
+.top h2 { font-size:clamp(38px,5vw,62px) } #meta { margin-top:8px; color:#cfc4b3 }
+.bar-line { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 18px; padding:6px 20px }
+#status { font-size:15px; color:var(--ash) } .error { color:var(--err) !important }
+#heroForm { flex:0 1 440px } #heroForm > label { font:700 17px var(--caps) }
+#heroForm div { display:flex; gap:8px; margin-top:4px } #heroForm p { font-size:15px; margin-top:5px; color:var(--bolt) } #heroForm p:empty { display:none }
+input[type=text], select { min-height:44px; width:100%; min-width:0; padding:0 12px; background:#0a0808d9; border:1px solid var(--bronze-lo); border-radius:0; box-shadow:inset 0 2px 8px #000 }
+input::placeholder { color:#8f8577; opacity:1 }
+select:hover, input[type=text]:hover { border-color:var(--bronze) }
+select option { background:var(--stone) }
+.btn { min-height:44px; padding:0 18px; white-space:nowrap; font:700 16px var(--caps); background:linear-gradient(#3a2b1c,#1c140d); border:1px solid var(--bronze); box-shadow:inset 0 1px 0 #ffd99a40 }
+.btn:hover { background:linear-gradient(#533c25,#281c11) }
+#warn { margin-bottom:22px; padding:12px 16px; background:#3b1a0dcc; border:1px solid #8a4320; color:#ffc9a3 }
+#priority { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:22px }
+#priority span { font:700 18px var(--caps); color:var(--unique); margin-right:4px }
+#priority button { min-height:44px; padding:0 14px; background:#1a1210d9; border:1px solid #8a4320; font-size:15px }
+#priority button:hover { border-color:var(--unique); background:#2c1a12 }
+.sheet { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:34px; align-items:start }
+
+/* Inventaire */
+#inv { container-type:inline-size; position:relative; overflow:clip; overflow-clip-margin:12px }
+#inv > .runes { inset:auto; left:50%; top:44%; width:118%; height:auto; aspect-ratio:1; translate:-50% -50%; opacity:.17 }
+#doll, #quick { --u:calc((100cqw - 48px)/8); position:relative }
+#doll { display:grid; grid-template-columns:repeat(8,var(--u)); grid-template-rows:repeat(6,var(--u)); justify-content:center; padding:24px 24px 0 }
+#quick { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 calc(var(--u)*.12); padding:14px 24px 26px }
+.at-Weapon1{grid-area:1/1/5/3}.at-Offhand1{grid-area:1/7/5/9}.at-Helm1{grid-area:1/4/3/6}.at-BodyArmour1{grid-area:3/4/6/6}.at-Belt1{grid-area:6/4/7/6}.at-Gloves1{grid-area:5/2/7/4}.at-Boots1{grid-area:5/6/7/8}.at-Amulet1{grid-area:2/6/3/7}.at-Ring1{grid-area:4/3/5/4}.at-Ring2{grid-area:4/6/5/7}
+.cell { position:relative; margin:4px; padding:0; min-width:0; background:radial-gradient(ellipse at 50% 40%,#2b2321,#110e0e 75%); border:1px solid #000; box-shadow:0 0 0 1px #4a3823,inset 0 0 18px #000c; transition:box-shadow .2s,transform .2s,background .2s }
+#quick .cell { width:calc(var(--u)*var(--w) - 8px); height:calc(var(--u)*var(--h) - 8px) }
+.cell canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s,transform .25s cubic-bezier(.2,.9,.3,1.3) }
+.cell.forged canvas { opacity:1 }
+.cell .ph { position:absolute; inset:0; display:grid; place-items:center; font:500 14px var(--caps); color:var(--ash); transition:opacity .3s } .cell.forged .ph { opacity:0 }
+.cell:hover { box-shadow:0 0 0 1px var(--bronze),0 0 22px #e0702a55,inset 0 0 18px #000a; z-index:3 }
+.cell:hover canvas { transform:scale(1.09) }
+.cell.uniq { background:radial-gradient(ellipse at 50% 40%,#4a2410,#150c08 75%) }
+.cell.sel { z-index:4; box-shadow:0 0 0 2px var(--bolt),0 0 30px #3f9bff88,inset 0 0 26px #2a6fc455 }
+.cell.uniq.sel { box-shadow:0 0 0 2px var(--unique),0 0 30px #e0702a99,inset 0 0 26px #c4602a55 }
+.cell.late:not(.sel)::after { content:""; position:absolute; inset:-1px; pointer-events:none; box-shadow:0 0 0 1px #d8622a,0 0 18px #d8622a; animation:breathe 1.9s ease-in-out infinite }
+.cell.kept canvas { opacity:.28; filter:grayscale(1) }
+.tagline { position:absolute; left:0; right:0; bottom:5px; font-size:14px; line-height:1.2; text-shadow:0 1px 3px #000,0 0 6px #000; color:var(--bone) }
+.at-Amulet1 .tagline,.at-Ring1 .tagline,.at-Ring2 .tagline,.at-Belt1 .tagline,#quick .tagline { display:none }
+.bar { position:absolute; left:5px; right:5px; bottom:1px; height:3px; background:#000 } .bar i { display:block; height:100%; background:var(--bolt); box-shadow:0 0 6px var(--bolt); transition:width .6s }
+.cell.land { animation:land .5s cubic-bezier(.3,.1,.3,1) var(--d) backwards }
+
+/* Item sélectionné */
+#item { scroll-margin-top:16px }
+.view { position:relative; height:clamp(230px,34vh,340px); overflow:hidden; border-bottom:1px solid var(--bronze-lo); background:radial-gradient(ellipse 60% 70% at 50% 55%,#2b3a4a66,transparent) }
+.uniq .view { background:radial-gradient(ellipse 60% 70% at 50% 55%,#6a2c0c77,transparent) }
+.view .runes { inset:auto; left:50%; top:50%; width:360px; height:360px; translate:-50% -50%; opacity:.3 }
+#stage { position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:pan-y } #stage:active { cursor:grabbing }
+.cell .art { position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:contain; opacity:0; filter:drop-shadow(0 4px 6px #000c); transition:opacity .5s,transform .25s cubic-bezier(.2,.9,.3,1.3) }
+.cell.real .art { opacity:1 } .cell.real canvas { display:none } .cell:hover .art { transform:scale(1.09); filter:drop-shadow(0 4px 6px #000c) brightness(1.2) } .cell.kept .art { opacity:.3; filter:grayscale(1) }
+.tilt { display:none; position:absolute; inset:18px 0; perspective:700px; pointer-events:none } .real .tilt { display:block } .real #stage { visibility:hidden }
+#stageArt { height:100%; width:100%; object-fit:contain; transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .18s ease-out; filter:drop-shadow(0 0 16px #4b9dff88) drop-shadow(0 18px 14px #000); animation:hover3d 5s ease-in-out infinite }
+.uniq #stageArt { filter:drop-shadow(0 0 18px #ff7a2a99) drop-shadow(0 18px 14px #000) }
+#stagePrice { display:flex; align-items:center; gap:6px } #stagePrice img { width:30px; height:30px }
+.view span { position:absolute; top:12px; font:700 18px var(--caps); pointer-events:none } #stageLabel { left:20px; color:var(--ash) } #stagePrice { right:20px }
+#tip { padding:0 0 20px; text-align:center }
+#tip header { padding:12px 20px; background:linear-gradient(90deg,transparent,#5a4c1a66,transparent); border-bottom:1px solid #6b5a2a }
+#tip h3 { font:700 25px/1.1 var(--caps); color:var(--rare) } #tip header p { color:var(--ash) }
+.uniq #tip header { background:linear-gradient(90deg,transparent,#6a2c0c99,transparent); border-color:#8a4320 } .uniq #tip h3 { color:var(--unique) }
+#tip ol { list-style:none; margin:12px 0 0; padding:0 20px; color:#a9b8ff }
+#tip li + li { border-top:1px solid #ffffff0d } #tip li label, .uniq #tip li { display:flex; gap:12px; align-items:center; justify-content:center; min-height:40px; padding:5px 0 } #tip li label { justify-content:flex-start; text-align:left; cursor:pointer } #tip li label:hover { color:#dfe4ff }
+#tip small { color:var(--ash); font-size:14px; margin-left:7px } #tip em { font-style:normal; font-weight:700; font-size:15px; margin-left:9px; color:var(--bolt); white-space:nowrap } #tip em.absent { color:var(--unique) }
+input[type=checkbox] { appearance:none; flex:none; width:20px; height:20px; margin:0; background:#080606; border:1px solid var(--bronze); display:grid; place-items:center; cursor:pointer }
+input[type=checkbox]::before { content:""; width:10px; height:10px; rotate:45deg; scale:0; background:var(--bolt); box-shadow:0 0 10px var(--bolt); transition:scale .18s } input[type=checkbox]:checked::before { scale:1 }
+input:disabled, select:disabled { opacity:.45; cursor:default }
+.worn, .note { padding:0 20px; margin-top:12px; font-size:15px; color:var(--ash) } .worn span { display:block }
+.trade { position:relative; display:grid; place-items:center; overflow:hidden; min-height:58px; margin:18px 20px 0; color:#fff3dc; font:700 22px var(--caps); text-decoration:none; text-shadow:0 2px 4px #000; background:linear-gradient(#a4481a,#5a1d08 55%,#3a1005); border:1px solid #f0a55a; box-shadow:0 0 0 3px #0b0909,0 0 0 4px var(--bronze-lo),0 0 30px #e0602a55,inset 0 1px 0 #ffd99a77; transition:box-shadow .25s,filter .25s }
+.trade::before { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,#ffe2b088 50%,transparent 60%); translate:-100%; animation:sheen 4.5s ease-in-out infinite }
+.trade:hover { filter:brightness(1.22); box-shadow:0 0 0 3px #0b0909,0 0 0 4px var(--bronze),0 0 50px #ff7a35aa,inset 0 1px 0 #ffd99a } .trade span { position:relative }
+#tip footer { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; padding:16px 20px 0 } #tip footer label { display:flex; gap:10px; align-items:center; min-height:44px; cursor:pointer } #tip footer select { width:auto; flex:0 1 230px }
+#tip.open > * { animation:rise .38s cubic-bezier(.2,.8,.3,1) backwards } #tip.open > :nth-child(2) { animation-delay:.05s } #tip.open > :nth-child(3) { animation-delay:.1s } #tip.open > :nth-child(n+4) { animation-delay:.14s }
+
+/* Barre du jeu : globes et réglages */
+#config { position:relative; display:flex; align-items:end; justify-content:center; max-width:1320px; margin:0 auto 30px; padding:0 24px }
+.globe { position:relative; z-index:2; flex:none; width:172px; height:172px; border-radius:50%; background:#070505; box-shadow:0 0 0 3px #000,0 0 0 9px #33261a,0 0 0 10px var(--bronze),0 0 0 14px #120d0a,0 14px 40px #000,0 0 46px var(--g) }
+.globe canvas { width:100%; height:100%; display:block; border-radius:50% }
+.globe::before { content:""; position:absolute; inset:-25px; pointer-events:none; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 222 222' fill='%23281d13' stroke='%23b98a4e' stroke-width='1.5'%3E%3Cpath id='a' d='M111 1l11 23q-11 6-22 0z'/%3E%3Cpath d='M111 1l11 23q-11 6-22 0z' transform='rotate(180 111 111)'/%3E%3Cpath d='M111 6l8 18q-8 4-16 0z' transform='rotate(60 111 111)'/%3E%3Cpath d='M111 6l8 18q-8 4-16 0z' transform='rotate(-60 111 111)'/%3E%3Cpath d='M111 6l8 18q-8 4-16 0z' transform='rotate(120 111 111)'/%3E%3Cpath d='M111 6l8 18q-8 4-16 0z' transform='rotate(-120 111 111)'/%3E%3C/svg%3E") }
+.globe label { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; font:700 17px/1.1 var(--caps); text-shadow:0 1px 4px #000,0 0 10px #000,0 0 3px #000; cursor:text }
+.globe input { width:118px; height:54px; text-align:center; font:600 46px/1 var(--display); background:none; border:0; border-bottom:1px solid #ffffff55; color:#fff; text-shadow:0 2px 6px #000,0 0 14px #000; appearance:textfield } .globe input::-webkit-inner-spin-button { appearance:none } .globe input:focus { outline:none; border-bottom:2px solid #fff } .globe:focus-within { outline:2px solid var(--bolt); outline-offset:18px }
+.globe input::placeholder { color:#fff; font-size:34px }
+.plate { flex:1; min-width:0; margin:0 -26px 8px; padding:16px 48px }
+.fields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 14px } .fields label { display:grid; gap:2px; font:500 16px var(--caps); color:var(--ash) } .fields select, .fields input { font:400 16px var(--text); color:var(--bone) }
+.foot { max-width:1320px; margin:0 auto; padding:18px 24px 30px; font-size:14px; color:var(--ash); text-align:center }
+
+@media (min-width:1000px) { .view { height:clamp(230px,32vh,330px) } }
+@media (max-width:999px) { .sheet { grid-template-columns:minmax(0,1fr) } .fields { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media (max-width:720px) {
+  main { padding:0 16px } .top { padding-top:24px } #heroForm { flex:1 1 100% }
+  #config { flex-wrap:wrap; justify-content:space-around; gap:34px 10px; padding:26px 16px 0 } .globe { width:128px; height:128px } .globe input { width:92px; height:42px; font-size:36px } .globe input::placeholder { font-size:28px } .globe label { font-size:15px }
+  .plate { order:3; flex:1 1 100%; margin:0; padding:16px } .fields { grid-template-columns:repeat(2,minmax(0,1fr)) } .fields label:last-child { grid-column:1/-1 }
+  #doll, #quick { --u:calc((100cqw - 16px)/8) } #doll { padding:12px 8px 0 } #quick { padding:8px 8px 14px } .cell { margin:2px } #quick .cell { width:calc(var(--u)*var(--w) - 4px); height:calc(var(--u)*var(--h) - 4px); min-width:42px }
+  .at-Gloves1 .tagline,.at-Boots1 .tagline,.at-Helm1 .tagline { font-size:13px } #tip footer select { flex:1 1 100% }
+}
+@keyframes turn { to { rotate:360deg } }
+@keyframes hover3d { 50% { translate:0 -9px } }
+@keyframes breathe { 50% { opacity:.4 } }
+@keyframes sheen { 0%,55% { translate:-100% } 85%,100% { translate:100% } }
+@keyframes rise { from { opacity:0; transform:translateY(12px); filter:brightness(2.4) } }
+@keyframes land { 0% { opacity:0; transform:translateY(-70px) scale(1.7); filter:brightness(4) } 55% { opacity:1; transform:none; filter:brightness(3) } }
+@keyframes rumble { 25% { translate:2px -1px } 75% { translate:-2px 1px } }
+.still *, .still *::before, .still *::after { animation:none !important; transition:none !important }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<input id="files" type="file" accept=".build,application/json" multiple aria-label="Choisir des fichiers .build">
+
+<section id="intro">
+  <h1>Quel équipement chercher&nbsp;?</h1>
+  <p class="lead">Dépose ton guide sur l'autel. Ton niveau choisit la variante, ton budget se répartit, et chaque item s'ouvre sur trade.</p>
+  <label id="altar" for="files">
+    <svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <span class="in"><strong>Dépose tes fichiers .build</strong><small>ou clique pour les choisir</small></span>
+  </label>
+  <p class="where">Ils sont en général dans Documents\My Games\Path of Exile 2\BuildPlanner</p>
+</section>
+
+<main>
+  <section id="result" aria-labelledby="title" hidden>
+    <div class="top">
+      <div><h2 id="title"></h2><p id="meta"></p></div>
+      <form id="heroForm">
+        <label for="pob">Ton perso, en code Path of Building 2</label>
+        <div><input id="pob" type="text" autocomplete="off" spellcheck="false" placeholder="Colle ton code ici"><button class="btn" type="submit">Importer</button></div>
+        <p id="hero" role="status"></p><p id="heroStatus" role="alert"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<section id="config" aria-label="Réglages" hidden>
+  <div class="globe" style="--g:#d0201455"><canvas id="globeLife" width="230" height="230" aria-hidden="true"></canvas><label>Niveau<input id="level" type="number" min="1" max="100" inputmode="numeric"></label></div>
+  <div class="plate frame"><div class="fields">
+    <label id="guideField">Guide<select id="guide"></select></label>
+    <label>Variante<select id="variant"></select></label>
+    <label>Exigence<select id="count"></select></label>
+    <label id="marginField">Valeurs minimales<select id="margin"><option value="1">Au moins mon item</option><option value="0.8">80 % de mon item</option><option value="0">Aucune</option></select></label>
+    <label>Base de l'item<select id="base"><option value="guide">Celle du guide</option><option value="type">Toutes du même type</option></select></label>
+    <label>Monnaie<select id="currency"><option value="exalted">Exalted</option><option value="divine">Divine</option></select></label>
+    <label>Vendeurs<select id="sale"><option value="available">Tous les disponibles</option><option value="securable">Achat immédiat</option><option value="any">Même hors ligne</option></select></label>
+    <label>Ligue<input id="league" type="text" autocomplete="off" spellcheck="false"></label>
+  </div></div>
+  <div class="globe" style="--g:#1a55d855"><canvas id="globeGold" width="230" height="230" aria-hidden="true"></canvas><label>Budget<input id="budget" type="number" min="0" step="any" inputmode="decimal" placeholder="∞"></label></div>
+</section>
+
+<main id="sheetMain" hidden>
+  <p id="warn" hidden></p>
+  <div id="priority" hidden></div>
+  <div class="sheet">
+    <section id="inv" class="frame" aria-label="Inventaire du guide">
+      <svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+      <div id="doll"></div><div id="quick"></div>
+    </section>
+    <section id="item" class="frame tip" aria-label="Item sélectionné">
+      <div class="view" id="view"><svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg><canvas id="stage" aria-hidden="true"></canvas><div class="tilt"><img id="stageArt" alt="" draggable="false" referrerpolicy="no-referrer"></div><span id="stageLabel"></span><span id="stagePrice"></span></div>
+      <div id="tip"></div>
+    </section>
+  </div>
+</main>
+
+<div class="bar-line"><p id="status" role="status"></p><button id="more" class="quiet" type="button">Ajouter un .build</button><button id="anim" class="quiet" type="button"></button><button id="clear" class="quiet" type="button" hidden>Tout effacer</button></div>
+<div class="foot">Tes fichiers restent dans ce navigateur. La répartition du budget est une estimation, pas un prix de marché. Images des items : © Grinding Gear Games, chargées depuis repoe-fork.github.io.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.<br><a href="/">Retour au portfolio</a> · <a href="/privacy">Confidentialité</a></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="/poe2/build-parser.js"></script>
+<script src="/poe2/trade.js"></script>
+<script src="/poe2/pob.js"></script>
+<script src="/poe2/art.js"></script>
+<script src="/poe2/forge.js"></script>
+<script src="/poe2/fx.js"></script>
+<script src="/poe2/app.js"></script>
+</body>
+</html>

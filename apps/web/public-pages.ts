@@ -11,6 +11,8 @@ export function publicPages(): Plugin {
       server.middlewares.use(async (request, response, next) => {
         if (!request.url || request.method !== 'GET' || request.headers.accept?.includes('text/x-vite-ping')) return next();
         const url = new URL(request.url, 'http://localhost');
+        // Standalone page, served as is from public/ (in production: apps/api/src/poe2.ts).
+        if (['/poe2', '/poe2/'].includes(url.pathname)) { request.url = '/poe2/index.html'; return next(); }
         const pages = ['/', '/privacy', '/cadrage', '/admin', '/admin/login', '/admin/apprentissage'];
         if (![...pages, '/robots.txt', '/sitemap.xml', '/llms.txt'].includes(url.pathname)) return next();
         const language = url.searchParams.get('lang') ?? 'fr';
