@@ -5,6 +5,7 @@ import { parseCookie } from 'cookie';
 import type { Locale, PublicBootstrap, PublicSiteConfig } from '@portfolio/contracts';
 import type { CvRepository } from './cv/repository.js';
 import { publicSiteConfig } from './public-config.js';
+import { installPoe2 } from './poe2.js';
 interface Renderer {
   renderPage(template: string, path: string, bootstrap: PublicBootstrap): Promise<{ html: string }>;
   discoveryFile(path: string, site: PublicSiteConfig): { status: number; type: string; body: string } | null;
@@ -36,6 +37,7 @@ export async function installBuiltWeb(app: Express, repository: CvRepository) {
   app.use('/assets', express.static(`${directory}assets`, { immutable: true, maxAge: '1y', index: false }));
   // Fixed list of files copied from apps/web/public; the build root itself is never exposed.
   app.get(publicFiles, (request, response) => response.sendFile(request.path.slice(1), { root: directory, maxAge: '1d', dotfiles: 'deny' }));
+  installPoe2(app, `${directory}poe2/`);
   app.get(['/robots.txt', '/sitemap.xml', '/llms.txt'], (request, response) => {
     const file = renderer.discoveryFile(request.path, publicSiteConfig(repository))!;
     response.status(file.status).type(file.type).send(file.body);

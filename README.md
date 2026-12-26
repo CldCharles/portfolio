@@ -74,6 +74,12 @@ Markdown ou imprimable en PDF. Des contrôles de cohérence signalent les oublis
 classiques. Tout reste dans le navigateur (clé locale `portfolio.scoping`) : rien n’est
 envoyé à l’API. Code dans `apps/web/src/features/scoping`.
 
+## Équipement PoE2
+
+`/poe2` est une page autonome, en français et en JavaScript sans framework (`apps/web/public/poe2`), servie par `apps/api/src/poe2.ts`. Elle lit un guide `.build` et un code Path of Building 2, répartit un budget entre les emplacements, puis ouvre des recherches préremplies sur le site de trade de Path of Exile 2. Aucune requête n’est envoyée à pathofexile.com : seul un clic ouvre le lien. Les données restent dans le navigateur.
+
+Les images des objets appartiennent à Grinding Gear Games et sont chargées depuis repoe-fork.github.io, seule origine externe autorisée, et uniquement sur cette page. Pour les retirer, enlever la ligne `art.js` de `index.html` : la page affiche alors ses propres modèles 3D.
+
 ## Suivi d’apprentissage
 
 `/admin/apprentissage` (connexion requise) suit le programme de 26 semaines : séance du

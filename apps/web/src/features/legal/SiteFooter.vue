@@ -11,7 +11,7 @@ const route = useRoute();
 <template>
   <footer class="site-footer" :class="{ 'with-mascot': route.path === '/' }">
     <MascotPeek v-if="route.path === '/'" />
-    <span class="identity">{{ site.editorName }}<a :href="`/cadrage?lang=${locale}`">{{ t('scoping.nav') }}</a></span>
+    <span class="identity">{{ site.editorName }}<a :href="`/cadrage?lang=${locale}`">{{ t('scoping.nav') }}</a><a href="/poe2">{{ t('nav.poe2') }}</a></span>
     <nav :aria-label="t('legal.title')">
       <a :href="`/privacy?lang=${locale}`">{{ t('legal.privacy') }}</a>
       <a v-if="site.contactEmail" :href="`mailto:${site.contactEmail}`">{{ t('legal.contact') }}</a>
