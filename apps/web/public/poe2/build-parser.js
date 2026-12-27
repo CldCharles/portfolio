@@ -2,17 +2,17 @@
 // Aucune dépendance au navigateur : testable avec Node.
 (function (root) {
   const SLOTS = {
-    Weapon: { label: 'Arme', order: 0, weight: 30 },
-    Offhand: { label: 'Main gauche', order: 1, weight: 12 },
-    Helm: { label: 'Casque', order: 2, weight: 9 },
-    BodyArmour: { label: 'Armure', order: 3, weight: 12 },
-    Gloves: { label: 'Gants', order: 4, weight: 9 },
-    Boots: { label: 'Bottes', order: 5, weight: 9 },
-    Belt: { label: 'Ceinture', order: 6, weight: 7 },
-    Amulet: { label: 'Amulette', order: 7, weight: 12 },
-    Ring: { label: 'Anneau', order: 8, weight: 8 },
-    Flask: { label: 'Flacon', order: 9, weight: 1 },
-    Trinket: { label: 'Charme', order: 10, weight: 1 },
+    Weapon: { label: 'Weapon', order: 0, weight: 30 },
+    Offhand: { label: 'Off-hand', order: 1, weight: 12 },
+    Helm: { label: 'Helmet', order: 2, weight: 9 },
+    BodyArmour: { label: 'Body armour', order: 3, weight: 12 },
+    Gloves: { label: 'Gloves', order: 4, weight: 9 },
+    Boots: { label: 'Boots', order: 5, weight: 9 },
+    Belt: { label: 'Belt', order: 6, weight: 7 },
+    Amulet: { label: 'Amulet', order: 7, weight: 12 },
+    Ring: { label: 'Ring', order: 8, weight: 8 },
+    Flask: { label: 'Flask', order: 9, weight: 1 },
+    Trinket: { label: 'Charm', order: 10, weight: 1 },
   };
 
   // Retire le balisage du jeu : <b>{texte}, <rgb(1, 2, 3)>{<m>{texte}}
@@ -72,10 +72,10 @@
   function parseBuild(json) {
     const b = typeof json === 'string' ? JSON.parse(json.replace(/^\uFEFF/, '')) : json;
     if (!b || typeof b !== 'object' || typeof b.name !== 'string') {
-      throw new Error("ce n'est pas un fichier .build de PoE2");
+      throw new Error('this is not a PoE2 .build file');
     }
     if (!Array.isArray(b.inventory_slots) || !b.inventory_slots.length) {
-      throw new Error("ce guide ne contient pas d'équipement");
+      throw new Error('this guide has no gear in it');
     }
     const parts = /^(.*\S)\s+-\s+(.+)$/.exec(b.name.trim());
     const slots = b.inventory_slots.map((s, i) => {
@@ -88,7 +88,7 @@
         id, type, x,
         order: known ? known.order : 50 + i,
         weight: known ? known.weight : 1,
-        label: known ? known.label : id || 'Autre',
+        label: known ? known.label : id || 'Other',
         levels: interval(s.level_interval),
         unique: s.unique_name || null,
         ...parseSlotText(s.additional_text),
@@ -129,11 +129,30 @@
     return [...best.values()];
   }
 
-  // Répartit le budget selon le poids de l'emplacement et la priorité choisie.
+  // Un emplacement est réglé s'il est gardé ou déjà acheté (paid : prix payé, 0 compris).
+  const isDone = (pref) => !!pref?.keep || typeof pref?.paid === 'number';
+  const spentOf = (slots, prefs) => slots.reduce((n, s) => n + (prefs[s.key]?.keep ? 0 : prefs[s.key]?.paid || 0), 0);
+
+  // Ramène les achats dans la monnaie du budget. Sans taux connu, un achat n'est pas compté et il est signalé.
+  function convertPaid(slots, prefs, currency, rates) {
+    const rate = (c) => (c === 'exalted' ? 1 : Number(rates?.[c]) || 0);
+    const out = { ...prefs }, unknown = [];
+    for (const { key } of slots) {
+      const p = prefs[key], from = p?.paidIn || 'exalted';
+      if (!p || p.keep || !p.paid || from === currency) continue;
+      const ok = rate(from) > 0 && rate(currency) > 0;
+      if (!ok) unknown.push({ paid: p.paid, paidIn: from });
+      out[key] = { ...p, paid: ok ? (p.paid * rate(from)) / rate(currency) : 0 };
+    }
+    return { prefs: out, unknown };
+  }
+
+  // Répartit ce qui reste du budget selon le poids de l'emplacement et la priorité choisie.
   function splitBudget(slots, total, prefs) {
-    const w = (s) => (prefs[s.key]?.keep ? 0 : s.weight * (prefs[s.key]?.priority ?? 1));
+    const left = Math.max(0, total - spentOf(slots, prefs));
+    const w = (s) => (isDone(prefs[s.key]) ? 0 : s.weight * (prefs[s.key]?.priority ?? 1));
     const sum = slots.reduce((n, s) => n + w(s), 0);
-    return Object.fromEntries(slots.map((s) => [s.key, sum ? (total * w(s)) / sum : 0]));
+    return Object.fromEntries(slots.map((s) => [s.key, sum ? (left * w(s)) / sum : 0]));
   }
 
   // Stats cochées par défaut : les N premières, hors onctions (à appliquer soi-même).
@@ -141,7 +160,7 @@
     return slot.stats.map((s, i) => ({ s, i })).filter(({ s }) => !s.anoint).slice(0, count).map(({ i }) => i);
   }
 
-  const api = { stripMarkup, parseSlotText, parseBuild, pickVariant, slotsForLevel, splitBudget, defaultStats };
+  const api = { stripMarkup, parseSlotText, parseBuild, pickVariant, slotsForLevel, splitBudget, convertPaid, spentOf, isDone, defaultStats };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoeBuild = api;
 })(typeof window !== 'undefined' ? window : globalThis);
