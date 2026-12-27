@@ -28,10 +28,9 @@ test('SSR serves public text, links and privacy in all languages, isolates concu
       assert.match(scoping.html, { fr: /Du besoin flou à la note de cadrage/, en: /From a vague need to a scoping note/, ko: /막연한 요구에서 프로젝트 정의서까지/ }[locale]);
       assert.match(scoping.html, { fr: /<title>Atelier de cadrage/, en: /<title>Scoping workshop/, ko: /<title>요구사항 정의 워크숍/ }[locale]);
       assert.match(scoping.html, /href="\/cadrage\?lang=ko"/);
-      // The footer mascot only appears on the CV, as a labelled button.
+      // The footer mascot only appears on the CV.
       assert.doesNotMatch(scoping.html, /mascot-peek/);
       assert.match(page.html, /class="mascot-peek"/);
-      assert.match(page.html, { fr: /Mini-moi, petite surprise/, en: /Mini me, small surprise/, ko: /미니 나/ }[locale]);
     }
     const populated = fixture('fr');
     populated.cv!.entries = [
@@ -62,8 +61,11 @@ test('SSR serves public text, links and privacy in all languages, isolates concu
     assert.doesNotMatch(populatedPage.html, /portfolio-preview/);
     assert.match(populatedPage.html, /datetime="2021-03"/);
     assert.equal((populatedPage.html.match(/<h1\b/g) ?? []).length, 1);
-    // The portrait easter egg is a real button, so it also works from the keyboard.
-    assert.match(populatedPage.html, /<button type="button" class="portrait-button"[^>]*aria-label="Photo de profil, petite surprise"/);
+    // The note about the owner's first name follows the interface language.
+    for (const [locale, note] of [['fr', /Claude est mon vrai prénom/], ['en', /Claude is my real name/], ['ko', /Claude는 제 본명입니다/]] as const) {
+      const cvPage = await renderPage(template, '/', { ...populated, locale });
+      assert.match(cvPage.html, note);
+    }
     // The presentation associations must not leak to a different entry kind.
     populated.cv!.entries = populated.cv!.entries.map(entry => ({ ...entry, kind: 'education' }));
     const educationPage = await renderPage(template, '/', populated);
