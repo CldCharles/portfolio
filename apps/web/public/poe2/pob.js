@@ -10,8 +10,8 @@
 
   async function inflate(code) {
     const clean = code.trim().replace(/\s+/g, '');
-    if (/^https?:/i.test(clean)) throw new Error('colle le code lui-même, pas un lien');
-    if (!/^[\w\-+/]+=*$/.test(clean) || clean.length < 40) throw new Error("ce n'est pas un code Path of Building");
+    if (/^https?:/i.test(clean)) throw new Error('paste the code itself, not a link');
+    if (!/^[\w\-+/]+=*$/.test(clean) || clean.length < 40) throw new Error('this is not a Path of Building code');
     try {
       const bin = atob(clean.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, ''));
       const reader = new Blob([Uint8Array.from(bin, (c) => c.charCodeAt(0))]).stream()
@@ -22,10 +22,10 @@
         const { done, value } = await reader.read();
         if (done) return out + dec.decode();
         size += value.length;
-        if (size > MAX) { reader.cancel(); throw new Error('trop gros'); }
+        if (size > MAX) { reader.cancel(); throw new Error('too big'); }
         out += dec.decode(value, { stream: true });
       }
-    } catch { throw new Error('code incomplet ou illisible, recopie-le en entier'); }
+    } catch { throw new Error('the code is incomplete or unreadable, copy it again in full'); }
   }
 
   // "+(10-20) to X" avec {range:0.5} -> "+15 to X"
@@ -53,8 +53,8 @@
   }
 
   function parseXml(xml) {
-    if (/<PathOfBuilding[\s>]/.test(xml)) throw new Error("c'est un build PoE1, il faut un code de Path of Building 2");
-    if (!/<PathOfBuilding2[\s>]/.test(xml)) throw new Error("ce n'est pas un build Path of Building 2");
+    if (/<PathOfBuilding[\s>]/.test(xml)) throw new Error('this is a PoE1 build, use a code from Path of Building 2');
+    if (!/<PathOfBuilding2[\s>]/.test(xml)) throw new Error('this is not a Path of Building 2 build');
     const build = /<Build\s[^>]*>/.exec(xml)?.[0];
     const itemsTag = /<Items(?:\s[^>]*)?>/.exec(xml)?.[0];
     const byId = {};
@@ -68,7 +68,7 @@
       const item = byId[id] && parseItem(byId[id]);
       if (item) items[attr(m[0], 'name')] = item;
     }
-    if (!Object.keys(items).length) throw new Error('ce build ne contient aucun item équipé');
+    if (!Object.keys(items).length) throw new Error('this build has no equipped items');
     return {
       level: Number(attr(build, 'level')) || 1,
       cls: attr(build, 'ascendClassName').replace(/^None$/, '') || attr(build, 'className'),
@@ -135,7 +135,10 @@
     return total;
   }
 
-  const api = { inflate, parseXml, parseItem, matchItems, valueOf, resistances, read: async (c) => parseXml(await inflate(c)) };
+  // Lignes de l'item porté que le guide ne demande pas.
+  const extras = (stats, item) => item.mods.filter((m) => m.explicit && !stats.some((s) => valueOf(s, { mods: [m] }) !== 0)).map((m) => m.text);
+
+  const api = { extras, inflate, parseXml, parseItem, matchItems, valueOf, resistances, read: async (c) => parseXml(await inflate(c)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoeHero = api;
 })(typeof window !== 'undefined' ? window : globalThis);

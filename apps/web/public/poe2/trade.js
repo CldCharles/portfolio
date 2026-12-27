@@ -75,15 +75,23 @@
     return null; // type inconnu : on cherche la base exacte du guide
   }
 
+  // Arrondi vers le bas, pour que la somme des prix max ne dépasse pas le budget.
+  const maxPrice = (n) => Math.max(0.1, n >= 10 ? Math.floor(n + 1e-9) : Math.floor(n * 10 + 1e-9) / 10);
+
   // opts : { level, price, currency, exactBase, status, checked: [indices], mins: { indice: valeur } }
   function buildQuery(slot, opts) {
     const missing = [];
     const query = { status: { option: opts.status }, stats: [{ type: 'and', filters: [] }], filters: {} };
     query.filters.req_filters = { disabled: false, filters: { lvl: { max: opts.level } } };
+    if (opts.price > 0) {
+      const price = { max: maxPrice(opts.price) };
+      // Sans monnaie précisée, le site compare en équivalent exalted.
+      if (opts.currency !== 'exalted') price.option = opts.currency;
+      query.filters.trade_filters = { filters: { price } };
+    }
     if (slot.unique) {
       query.name = slot.unique;
       if (slot.base) query.type = slot.base;
-      // Pas de prix max : le but est de voir le prix réel de l'unique.
       return { query, missing };
     }
     const cat = category(slot);
@@ -101,13 +109,27 @@
       if (min > 0) f.value = { min };
       query.stats[0].filters.push(f);
     }
-    if (opts.price > 0) {
-      const price = { max: Math.max(0.1, opts.price >= 1 ? Math.round(opts.price) : Math.round(opts.price * 10) / 10) };
-      // Sans monnaie précisée, le site compare en équivalent exalted.
-      if (opts.currency === 'divine') price.option = 'divine';
-      query.filters.trade_filters = { filters: { price } };
+    // atLeast : la première stat (la plus importante du guide) et assez d'autres pour atteindre ce nombre.
+    const all = query.stats[0].filters;
+    if (opts.atLeast < all.length) {
+      query.stats = [{ type: 'and', filters: all.slice(0, 1) }];
+      if (opts.atLeast > 1) query.stats.push({ type: 'count', filters: all.slice(1), value: { min: opts.atLeast - 1 } });
     }
     return { query, missing };
+  }
+
+  // Recherches de plus en plus souples, au même prix : toutes les stats sur une base libre, puis une de moins à chaque fois.
+  function looser(slot, opts) {
+    if (slot.unique) {
+      const rare = { ...slot, unique: null };
+      return category(slot) ? [{ label: 'A rare item instead', slot: rare, opts: { ...opts, exactBase: false, mins: {}, checked: slot.stats.map((_, i) => i).filter((i) => !slot.stats[i].anoint), atLeast: 1 } }] : [];
+    }
+    const free = { ...opts, exactBase: false, mins: {} };
+    const n = opts.checked.filter((i) => slot.stats[i] && statId(slot.stats[i])).length;
+    const out = [];
+    if ((opts.exactBase && slot.base && category(slot)) || Object.keys(opts.mins || {}).length) out.push({ label: n ? `All ${n} stats, any base` : 'Any base', slot, opts: free });
+    for (let k = n - 1; k > 0; k--) out.push({ label: k === 1 ? 'Top stat only' : `${k} of ${n} stats`, slot, opts: { ...free, atLeast: k } });
+    return out;
   }
 
   async function gzipBase64Url(text) {
@@ -129,7 +151,7 @@
     return !!cat && category({ type: slot.type, base: item.base }) === cat;
   }
 
-  const api = { comparable, STATS, statId, category, buildQuery, buildUrl };
+  const api = { looser, maxPrice, comparable, STATS, statId, category, buildQuery, buildUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoeTrade = api;
 })(typeof window !== 'undefined' ? window : globalThis);

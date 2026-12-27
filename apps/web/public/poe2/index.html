@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoE2 — Équipement selon le guide</title>
-<meta name="description" content="Outil gratuit pour Path of Exile 2 : importe un guide, ton personnage et ton budget, puis ouvre des recherches déjà remplies sur le site de trade.">
+<title>PoE2 gear finder</title>
+<meta name="description" content="Free Path of Exile 2 tool: import a guide, your character and your budget, then open ready-made searches on the trade site.">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
@@ -94,10 +94,9 @@ select option { background:var(--stone) }
 .cell.sel { z-index:4; box-shadow:0 0 0 2px var(--bolt),0 0 30px #3f9bff88,inset 0 0 26px #2a6fc455 }
 .cell.uniq.sel { box-shadow:0 0 0 2px var(--unique),0 0 30px #e0702a99,inset 0 0 26px #c4602a55 }
 .cell.late:not(.sel)::after { content:""; position:absolute; inset:-1px; pointer-events:none; box-shadow:0 0 0 1px #d8622a,0 0 18px #d8622a; animation:breathe 1.9s ease-in-out infinite }
-.cell.kept canvas { opacity:.28; filter:grayscale(1) }
+.cell.kept canvas { opacity:.28; filter:grayscale(1) } .cell.kept .tagline { color:var(--bolt) }
 .tagline { position:absolute; left:0; right:0; bottom:5px; font-size:14px; line-height:1.2; text-shadow:0 1px 3px #000,0 0 6px #000; color:var(--bone) }
 .at-Amulet1 .tagline,.at-Ring1 .tagline,.at-Ring2 .tagline,.at-Belt1 .tagline,#quick .tagline { display:none }
-.bar { position:absolute; left:5px; right:5px; bottom:1px; height:3px; background:#000 } .bar i { display:block; height:100%; background:var(--bolt); box-shadow:0 0 6px var(--bolt); transition:width .6s }
 .cell.land { animation:land .5s cubic-bezier(.3,.1,.3,1) var(--d) backwards }
 
 /* Item sélectionné */
@@ -112,7 +111,37 @@ select option { background:var(--stone) }
 #stageArt { height:100%; width:100%; object-fit:contain; transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .18s ease-out; filter:drop-shadow(0 0 16px #4b9dff88) drop-shadow(0 18px 14px #000); animation:hover3d 5s ease-in-out infinite }
 .uniq #stageArt { filter:drop-shadow(0 0 18px #ff7a2a99) drop-shadow(0 18px 14px #000) }
 #stagePrice { display:flex; align-items:center; gap:6px } #stagePrice img { width:30px; height:30px }
-.view span { position:absolute; top:12px; font:700 18px var(--caps); pointer-events:none } #stageLabel { left:20px; color:var(--ash) } #stagePrice { right:20px }
+#guideView, #mineView { position:relative; min-width:0; height:100% } #mineView { display:none }
+#guideView span { position:absolute; top:12px; font:700 18px var(--caps); pointer-events:none } #stageLabel { left:20px; color:var(--ash) } #stagePrice { right:20px }
+.who { display:none; position:absolute; z-index:1; top:12px; left:0; right:0; text-align:center; font:700 19px var(--caps); pointer-events:none; text-shadow:0 1px 4px #000 }
+
+/* Face à face : bleu acier = ce que tu portes, or = ce que veut le guide */
+.duel .view { display:grid; grid-template-columns:1fr 1fr } .duel #mineView { display:block; background:radial-gradient(ellipse 70% 65% at 50% 55%,#2f6ea855,transparent 75%),#0b1118; border-right:1px solid var(--bronze) }
+.duel #guideView { background:radial-gradient(ellipse 70% 65% at 50% 55%,#a8762a4d,transparent 75%) } .duel .who { display:block } #mineView .who { color:var(--bolt) } #guideView .who { color:var(--rare) }
+.duel #stageLabel { display:none } .duel #stagePrice { top:auto; bottom:10px; left:0; right:0; justify-content:center }
+.duel .tilt { inset:44px 12px } #mineArt { position:absolute; inset:44px 12px; width:calc(100% - 24px); height:calc(100% - 88px); object-fit:contain; filter:drop-shadow(0 0 14px #4b9dff77) drop-shadow(0 14px 12px #000) } #mineArt:not([src]) { display:none }
+.duel #stageArt { filter:drop-shadow(0 0 14px #e0a04a77) drop-shadow(0 14px 12px #000) }
+#mineNone { position:absolute; inset:44px 16px; display:grid; place-items:center; text-align:center; color:var(--ash) } #mineNone:empty { display:none }
+#tip .names { display:grid; grid-template-columns:1fr 1fr; padding:0; background:none } #tip .names > div { padding:12px 14px; min-width:0; overflow-wrap:anywhere } #tip .names > div:first-child { border-right:1px solid var(--bronze); background:#0b1118 } #tip .names > div + div { background:linear-gradient(#5a4c1a55,transparent) } #tip .names h3 { font-size:21px } #tip .names > div:first-child h3 { color:var(--bolt) }
+#tip .score { padding:12px 20px 0; font:700 18px var(--caps) }
+#tip table { width:calc(100% - 40px); margin:10px 20px 0; border-collapse:collapse; text-align:left } #tip th { font:500 15px var(--caps); color:var(--ash); padding:4px 0 } #tip th:first-child { color:var(--bolt) } #tip th + th { color:var(--rare); padding-left:14px }
+#tip td { border-top:1px solid #ffffff14; padding:0; color:#d9cfa0 } #tip td:first-child { width:34%; padding-right:8px; font-weight:700 } #tip td + td { border-left:1px solid var(--bronze-lo); padding-left:14px } #tip td label, #tip td > span { display:flex; gap:12px; align-items:center; min-height:44px; padding:5px 0 } #tip td label { cursor:pointer }
+.has { color:var(--bolt) } .low { color:var(--rare) } .no { color:var(--unique) }
+.only { margin:14px 20px 0; padding:10px 14px; text-align:left; background:#0b1118; border-left:3px solid #3f7fb8; font-size:15px } .only b { color:var(--bolt); font:700 16px var(--caps) } .only ul { margin:4px 0 0; padding:0; list-style:none; color:#b7cbe0 }
+.nolimit { display:inline-block; padding:12px 20px 0; font-size:15px }
+.looser { margin:16px 20px 0; padding:12px 14px; text-align:left; border:1px solid var(--bronze-lo); background:#120d0b } .looser p { font-size:15px; color:#cfc4b3 } .looser b { color:var(--bone) }
+.looser div { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px } .looser a { display:grid; place-items:center; min-height:44px; padding:0 14px; color:var(--bone); background:#2a1c10; border:1px solid var(--bronze); text-decoration:none; font-size:16px } .looser a:hover { background:#4a3018 } .looser a:visited { color:var(--ash); border-color:var(--bronze-lo) }
+#side { position:relative; display:grid; grid-template-columns:1fr 1fr; margin:22px 24px 0; border:1px solid var(--bronze-lo) } #side button { min-height:44px; background:#0a0808d9; border:0; color:var(--ash); font:700 17px var(--caps) }
+#side [aria-pressed=true][data-side=mine] { background:#14314d; color:#d6ebff; box-shadow:inset 0 -3px var(--bolt) } #side [aria-pressed=true][data-side=guide] { background:#4a3a14; color:#fff3c4; box-shadow:inset 0 -3px var(--rare) }
+.cell .own { display:none; position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:contain; filter:drop-shadow(0 4px 6px #000c) }
+.cell .own-name { display:none } .mine .cell { background:radial-gradient(ellipse at 50% 40%,#1b2d40,#0a0f15 75%); box-shadow:0 0 0 1px #2d567c,inset 0 0 18px #000c } .mine .cell.sel { box-shadow:0 0 0 2px var(--bolt),0 0 30px #3f9bff88 }
+.mine .cell .own { display:block } .mine .cell .art, .mine .cell canvas, .mine .cell .ph, .mine .cell .tagline { display:none } .mine .cell .own-name:not(:empty) { position:absolute; inset:2px; display:grid; place-items:center; text-align:center; font-size:13px; line-height:1.1; color:var(--ash); overflow:hidden }
+.mark { position:absolute; z-index:1; top:3px; right:3px; min-width:20px; padding:1px 4px; font:700 13px/1.25 var(--text); color:#0b0909; background:var(--unique) } .mark.full { background:var(--bolt) } .mark:empty { display:none }
+
+/* Budget total */
+#purse { margin-bottom:22px; padding:14px 18px; background:#120d0be0; border:1px solid var(--bronze-lo) } #purse p { display:flex; flex-wrap:wrap; gap:2px 26px; align-items:baseline } #purse b { font:600 30px/1 var(--display) } #purse .left b { color:var(--rare) } #purse .over, #purse .over b { color:var(--err) }
+.coins { display:flex; height:8px; margin-top:10px; background:#000 } .coins i { transition:width .5s } #coinSpent { background:var(--unique) } #coinLeft { background:linear-gradient(90deg,#8a6a22,var(--rare)) } .coins[hidden] { display:none }
+#tip footer .paid { flex:0 1 150px } #tip footer input[type=number] { width:80px; min-height:44px; padding:0 8px; background:#0a0808d9; border:1px solid var(--bronze-lo) }
 #tip { padding:0 0 20px; text-align:center }
 #tip header { padding:12px 20px; background:linear-gradient(90deg,transparent,#5a4c1a66,transparent); border-bottom:1px solid #6b5a2a }
 #tip h3 { font:700 25px/1.1 var(--caps); color:var(--rare) } #tip header p { color:var(--ash) }
@@ -163,16 +192,16 @@ input:disabled, select:disabled { opacity:.45; cursor:default }
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<input id="files" type="file" accept=".build,application/json" multiple aria-label="Choisir des fichiers .build">
+<input id="files" type="file" accept=".build,application/json" multiple aria-label="Choose .build files">
 
 <section id="intro">
-  <h1>Quel équipement chercher&nbsp;?</h1>
-  <p class="lead">Dépose ton guide sur l'autel. Ton niveau choisit la variante, ton budget se répartit, et chaque item s'ouvre sur trade.</p>
+  <h1>What gear do you need?</h1>
+  <p class="lead">Drop your guide on the altar. Your level picks the variant, your budget is split between items, and each one opens on trade.</p>
   <label id="altar" for="files">
     <svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
-    <span class="in"><strong>Dépose tes fichiers .build</strong><small>ou clique pour les choisir</small></span>
+    <span class="in"><strong>Drop your .build files</strong><small>or click to choose them</small></span>
   </label>
-  <p class="where">Ils sont en général dans Documents\My Games\Path of Exile 2\BuildPlanner</p>
+  <p class="where">They are usually in Documents\My Games\Path of Exile 2\BuildPlanner</p>
 </section>
 
 <main>
@@ -180,46 +209,52 @@ input:disabled, select:disabled { opacity:.45; cursor:default }
     <div class="top">
       <div><h2 id="title"></h2><p id="meta"></p></div>
       <form id="heroForm">
-        <label for="pob">Ton perso, en code Path of Building 2</label>
-        <div><input id="pob" type="text" autocomplete="off" spellcheck="false" placeholder="Colle ton code ici"><button class="btn" type="submit">Importer</button></div>
+        <label for="pob">Your character, as a Path of Building 2 code</label>
+        <div><input id="pob" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your code here"><button class="btn" type="submit">Import</button></div>
         <p id="hero" role="status"></p><p id="heroStatus" role="alert"></p>
       </form>
     </div>
   </section>
 </main>
 
-<section id="config" aria-label="Réglages" hidden>
-  <div class="globe" style="--g:#d0201455"><canvas id="globeLife" width="230" height="230" aria-hidden="true"></canvas><label>Niveau<input id="level" type="number" min="1" max="100" inputmode="numeric"></label></div>
+<section id="config" aria-label="Settings" hidden>
+  <div class="globe" style="--g:#d0201455"><canvas id="globeLife" width="230" height="230" aria-hidden="true"></canvas><label>Level<input id="level" type="number" min="1" max="100" inputmode="numeric"></label></div>
   <div class="plate frame"><div class="fields">
     <label id="guideField">Guide<select id="guide"></select></label>
-    <label>Variante<select id="variant"></select></label>
-    <label>Exigence<select id="count"></select></label>
-    <label id="marginField">Valeurs minimales<select id="margin"><option value="1">Au moins mon item</option><option value="0.8">80 % de mon item</option><option value="0">Aucune</option></select></label>
-    <label>Base de l'item<select id="base"><option value="guide">Celle du guide</option><option value="type">Toutes du même type</option></select></label>
-    <label>Monnaie<select id="currency"><option value="exalted">Exalted</option><option value="divine">Divine</option></select></label>
-    <label>Vendeurs<select id="sale"><option value="available">Tous les disponibles</option><option value="securable">Achat immédiat</option><option value="any">Même hors ligne</option></select></label>
-    <label>Ligue<input id="league" type="text" autocomplete="off" spellcheck="false"></label>
+    <label>Variant<select id="variant"></select></label>
+    <label>Strictness<select id="count"></select></label>
+    <label id="marginField">Minimum values<select id="margin"><option value="1">At least my item</option><option value="0.8">80% of my item</option><option value="0">None</option></select></label>
+    <label>Item base<select id="base"><option value="guide">The guide's</option><option value="type">Any of the same type</option></select></label>
+    <label>Currency<select id="currency"><option value="exalted">Exalted</option><option value="divine">Divine</option><option value="chaos">Chaos</option></select></label>
+    <label id="rateField"><span id="rateLabel"></span><input id="rate" type="text" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+    <label>Sellers<select id="sale"><option value="available">All available</option><option value="securable">Instant buyout</option><option value="any">Offline too</option></select></label>
+    <label>League<input id="league" type="text" autocomplete="off" spellcheck="false"></label>
   </div></div>
-  <div class="globe" style="--g:#1a55d855"><canvas id="globeGold" width="230" height="230" aria-hidden="true"></canvas><label>Budget<input id="budget" type="number" min="0" step="any" inputmode="decimal" placeholder="∞"></label></div>
+  <div class="globe" style="--g:#1a55d855"><canvas id="globeGold" width="230" height="230" aria-hidden="true"></canvas><label>Total budget<input id="budget" type="number" min="0" step="any" inputmode="decimal" placeholder="∞"></label></div>
 </section>
 
 <main id="sheetMain" hidden>
+  <section id="purse" aria-label="Total budget"><p id="purseText"></p><div class="coins" aria-hidden="true"><i id="coinSpent"></i><i id="coinLeft"></i></div></section>
   <p id="warn" hidden></p>
   <div id="priority" hidden></div>
   <div class="sheet">
-    <section id="inv" class="frame" aria-label="Inventaire du guide">
+    <section id="inv" class="frame" aria-label="Gear">
       <svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+      <div id="side" role="group" aria-label="Gear to show" hidden><button type="button" data-side="mine">My gear</button><button type="button" data-side="guide">Guide gear</button></div>
       <div id="doll"></div><div id="quick"></div>
     </section>
-    <section id="item" class="frame tip" aria-label="Item sélectionné">
-      <div class="view" id="view"><svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg><canvas id="stage" aria-hidden="true"></canvas><div class="tilt"><img id="stageArt" alt="" draggable="false" referrerpolicy="no-referrer"></div><span id="stageLabel"></span><span id="stagePrice"></span></div>
+    <section id="item" class="frame tip" aria-label="Selected item">
+      <div class="view" id="view">
+        <div id="mineView"><b class="who">You wear</b><img id="mineArt" alt="" draggable="false" referrerpolicy="no-referrer"><span id="mineNone"></span></div>
+        <div id="guideView"><svg class="runes" viewBox="-200 -200 400 400" aria-hidden="true"></svg><canvas id="stage" aria-hidden="true"></canvas><div class="tilt"><img id="stageArt" alt="" draggable="false" referrerpolicy="no-referrer"></div><b class="who">Guide wants</b><span id="stageLabel"></span><span id="stagePrice"></span></div>
+      </div>
       <div id="tip"></div>
     </section>
   </div>
 </main>
 
-<div class="bar-line"><p id="status" role="status"></p><button id="more" class="quiet" type="button">Ajouter un .build</button><button id="anim" class="quiet" type="button"></button><button id="clear" class="quiet" type="button" hidden>Tout effacer</button></div>
-<div class="foot">Tes fichiers restent dans ce navigateur. La répartition du budget est une estimation, pas un prix de marché. Images des items : © Grinding Gear Games, chargées depuis repoe-fork.github.io.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.<br><a href="/">Retour au portfolio</a> · <a href="/privacy">Confidentialité</a></div>
+<div class="bar-line"><p id="status" role="status"></p><button id="more" class="quiet" type="button">Add a .build</button><button id="anim" class="quiet" type="button"></button><button id="clear" class="quiet" type="button" hidden>Clear everything</button></div>
+<div class="foot">Your files stay in this browser. The budget split is an estimate, not a market price. Item images: © Grinding Gear Games, loaded from repoe-fork.github.io.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.<br><a href="/?lang=en">Back to portfolio</a> · <a href="/privacy?lang=en">Privacy</a></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script src="/poe2/build-parser.js"></script>
 <script src="/poe2/trade.js"></script>
