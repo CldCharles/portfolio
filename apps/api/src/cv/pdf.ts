@@ -7,6 +7,9 @@ const fonts = {
   regular: fileURLToPath(new URL('../../assets/fonts/NotoSansCJKkr-Regular.otf', import.meta.url)),
   bold: fileURLToPath(new URL('../../assets/fonts/NotoSansCJKkr-Bold.otf', import.meta.url)),
 };
+// Projects shown on the site only, so that the PDF stays on two pages.
+// Matched by link: the admin editor gives new entries a random id.
+const siteOnlyProjects = new Set(['https://joglapv.com/poe2']);
 type Labels = {
   document: string; summary: string; experience: string; project: string; skill: string; education: string;
   stack: string; languages: string;
@@ -236,7 +239,7 @@ export function generateCvPdf(cv: PublicCv, options: { contactEmail?: string | n
             ...descriptionRuns(entry.text.description), ...tags(entry),
           ]]));
       }
-      const projects = byKind('project');
+      const projects = byKind('project').filter(entry => !entry.url || !siteOnlyProjects.has(entry.url.replace(/\/$/, '')));
       if (projects.length) {
         table(labels.project, [{ label: labels.projectName, width: 150 }, { label: labels.details, width: 0 }],
           projects.map(entry => [

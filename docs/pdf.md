@@ -28,6 +28,10 @@ Mise en page d’이력서 adaptée aux entreprises coréennes, identique en FR/
 4. **보유 기술** : liste compacte, une compétence par ligne (nom en gras puis description),
    sans ligne « Technologies », déjà présentes dans l’en-tête. Le CV tient ainsi sur deux pages.
 
+La page PoE2 (`https://joglapv.com/poe2`) apparaît dans les projets du site, mais pas dans le PDF,
+pour rester sur deux pages. La liste `siteOnlyProjects` de `apps/api/src/cv/pdf.ts` reconnaît ces
+projets à leur lien.
+
 Les langues ne sont pas répétées dans un tableau : elles figurent dans l’en-tête. L’ordre suit
 l’usage coréen : formation avant expérience.
 
