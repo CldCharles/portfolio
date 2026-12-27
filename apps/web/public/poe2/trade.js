@@ -78,6 +78,12 @@
   // Arrondi vers le bas, pour que la somme des prix max ne dépasse pas le budget.
   const maxPrice = (n) => Math.max(0.1, n >= 10 ? Math.floor(n + 1e-9) : Math.floor(n * 10 + 1e-9) / 10);
 
+  // Avec un taux, convertit avant d'arrondir et cherche en équivalent exalted : le site compare alors toutes les monnaies.
+  function capFor(amount, currency, rates) {
+    const rate = currency === 'exalted' ? 1 : Number(rates?.[currency]) || 0;
+    return rate > 0 ? { price: maxPrice(amount * rate), currency: 'exalted', every: true } : { price: maxPrice(amount), currency, every: false };
+  }
+
   // opts : { level, price, currency, exactBase, status, checked: [indices], mins: { indice: valeur } }
   function buildQuery(slot, opts) {
     const missing = [];
@@ -151,7 +157,7 @@
     return !!cat && category({ type: slot.type, base: item.base }) === cat;
   }
 
-  const api = { looser, maxPrice, comparable, STATS, statId, category, buildQuery, buildUrl };
+  const api = { capFor, looser, maxPrice, comparable, STATS, statId, category, buildQuery, buildUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoeTrade = api;
 })(typeof window !== 'undefined' ? window : globalThis);

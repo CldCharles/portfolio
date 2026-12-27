@@ -35,10 +35,9 @@
   const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 1 : 0 });
   const artOf = (s) => window.PoeArt?.of(s) || '';
   const wornArt = (item) => window.PoeArt?.worn(item) || '';
-  const unit = () => ({ divine: 'div', chaos: 'chaos' })[state.currency] || 'ex';
-  // Avec un taux, le prix part en équivalent exalted : le site compare alors toutes les monnaies.
-  const rate = () => (state.currency === 'exalted' ? 1 : Number(state.rates[state.currency]) || 0);
-  const priceFor = (amount) => (rate() > 0 ? { price: amount * rate(), currency: 'exalted' } : { price: amount, currency: state.currency });
+  const unit = (c = state.currency) => ({ divine: 'div', chaos: 'chaos' })[c] || 'ex';
+  const cap = (share) => T.capFor(share, state.currency, state.rates);
+  const capText = (share) => { const c = cap(share); return `${fmt(c.price)} ${unit(c.currency)}`; };
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || lo));
 
   async function importFiles(files) {
@@ -129,7 +128,8 @@
     const slots = P.slotsForLevel(build, state.level);
     const pk = `${build.guide}|${build.variant}`;
     const prefs = state.prefs[pk] || {};
-    current = { slots, pk, prefs, shares: P.splitBudget(slots, state.budget, prefs), worn: H.matchItems(slots, state.hero) };
+    const bought = P.convertPaid(slots, prefs, state.currency, state.rates);
+    current = { slots, pk, prefs, bought, shares: P.splitBudget(slots, state.budget, bought.prefs), worn: H.matchItems(slots, state.hero) };
     if (!slots.some((s) => s.key === selected)) selected = slots[0].key;
     renderPurse();
     renderPriority();
@@ -142,9 +142,9 @@
   function priceOf(s) {
     const p = current.prefs[s.key];
     if (p?.keep) return 'Kept';
-    if (P.isDone(p)) return `Bought, ${fmt(p.paid)} ${unit()}`;
+    if (P.isDone(p)) return `Bought, ${fmt(p.paid)} ${unit(p.paidIn || 'exalted')}`;
     if (!(state.budget > 0)) return 'No limit';
-    return current.shares[s.key] > 0 ? `≤ ${fmt(T.maxPrice(current.shares[s.key]))} ${unit()}` : 'No budget left';
+    return current.shares[s.key] > 0 ? `≤ ${capText(current.shares[s.key])}` : 'No budget left';
   }
   function missing(s) {
     const checked = checkedOf(s), item = T.comparable(s, current.worn[s.key]) ? current.worn[s.key] : null;
@@ -297,12 +297,15 @@
 
     const status = el('select', { id: `${id}-status`, 'aria-label': `Status, ${s.label}` },
       ...Object.entries(STATUS).map(([v, t]) => el('option', { value: v, textContent: t, selected: v === (pref.keep ? 'keep' : done ? 'paid' : 'look') })));
-    status.addEventListener('change', () => setPref(s.key, { keep: status.value === 'keep', paid: status.value === 'paid' ? T.maxPrice(share) * (share > 0) : null }));
+    status.addEventListener('change', () => setPref(s.key, { keep: status.value === 'keep', paid: status.value === 'paid' ? cap(share).price * (share > 0) : null, paidIn: cap(share).currency }));
     let extra;
     if (done && !pref.keep) {
       const paid = el('input', { id: `${id}-paid`, type: 'number', min: '0', step: 'any', value: String(pref.paid) });
       paid.addEventListener('change', () => setPref(s.key, { paid: Math.max(0, Number(paid.value) || 0) }));
-      extra = el('label', { className: 'paid' }, 'for', paid, unit());
+      const paidIn = el('select', { id: `${id}-paidin`, 'aria-label': `Currency paid, ${s.label}` },
+        ...['exalted', 'divine', 'chaos'].map((c) => el('option', { value: c, textContent: unit(c), selected: c === (pref.paidIn || 'exalted') })));
+      paidIn.addEventListener('change', () => setPref(s.key, { paidIn: paidIn.value }));
+      extra = el('div', { className: 'paid' }, el('label', {}, 'for ', paid), paidIn);
     } else {
       extra = el('select', { id: `${id}-prio`, disabled: done, 'aria-label': `Share of the budget, ${s.label}` },
         ...[[0.5, 'Small share of the budget'], [1, 'Normal share of the budget'], [2, 'Big share of the budget']].map(([v, t]) =>
@@ -312,7 +315,7 @@
 
     $('item').className = `frame tip${done ? ' kept' : ''}${s.unique ? ' uniq' : ''}${duel ? ' duel' : ''}`;
     $('stageLabel').textContent = s.label;
-    const orb = !done && state.budget > 0 ? window.PoeArt?.orb(state.currency) : '';
+    const orb = !done && state.budget > 0 ? window.PoeArt?.orb(state.budget > 0 && share > 0 ? cap(share).currency : state.currency) : '';
     $('stagePrice').replaceChildren(priceOf(s), ...(orb ? [el('img', { src: orb, alt: '', referrerPolicy: 'no-referrer' })] : []));
     showArt(artOf(s));
     const own = item ? wornArt(item) : '';
@@ -335,7 +338,7 @@
   function tradeLink(s, done, checked, share, mins) {
     if (done) return [];
     const limited = state.budget > 0, broke = limited && !(share > 0);
-    const optsFor = (amount) => ({ level: state.level, ...priceFor(amount), exactBase: state.exactBase, status: state.status, checked, mins });
+    const optsFor = (amount) => ({ level: state.level, ...(amount > 0 ? cap(amount) : { price: 0 }), exactBase: state.exactBase, status: state.status, checked, mins });
     const make = (a, name, opts, slot = s) => {
       const { query, missing: lost } = T.buildQuery(slot, opts);
       a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -349,8 +352,8 @@
     let lost = [];
     if (broke) out.push(el('p', { className: 'note no', textContent: 'Nothing left in your budget for this item.' }));
     else {
-      const a = el('a', { className: 'trade' }, el('span', { textContent: limited ? `Search up to ${fmt(T.maxPrice(share))} ${unit()}` : 'Search on trade' }));
-      lost = make(a, a.textContent, optsFor(limited ? T.maxPrice(share) : 0));
+      const a = el('a', { className: 'trade' }, el('span', { textContent: limited ? `Search up to ${capText(share)}` : 'Search on trade' }));
+      lost = make(a, a.textContent, optsFor(limited ? share : 0));
       a.addEventListener('click', () => { FX.strike(a); });
       out.push(a);
     }
@@ -360,8 +363,8 @@
       out.push(b);
     }
     if (limited && !broke) {
-      if (!rate()) out.push(el('p', { className: 'note', textContent: `Only finds items priced in ${state.currency === 'chaos' ? 'Chaos' : 'Divine'}. Enter its value in Exalted, in the settings, to search every currency.` }));
-      const steps = T.looser(s, optsFor(T.maxPrice(share)));
+      if (!cap(share).every) out.push(el('p', { className: 'note', textContent: `Only finds items priced in ${state.currency === 'chaos' ? 'Chaos' : 'Divine'}. Enter its value in Exalted, in the settings, to search every currency.` }));
+      const steps = T.looser(s, optsFor(share));
       if (steps.length) out.push(el('div', { className: 'looser' },
         el('p', {}, el('b', { textContent: 'No results? ' }), 'Same budget, looser search. Go from left to right: the first one with results has the best match.'),
         el('div', {}, ...steps.map((x) => { const a = el('a', { textContent: x.label }); make(a, x.label, x.opts, x.slot); return a; }))));
@@ -372,12 +375,13 @@
 
   // Budget total, dépensé et restant.
   function renderPurse() {
-    const { slots, prefs } = current, spent = P.spentOf(slots, prefs), left = state.budget - spent;
+    const { slots, prefs, bought } = current, spent = P.spentOf(slots, bought.prefs), left = state.budget - spent;
     const todo = slots.filter((s) => !P.isDone(prefs[s.key])).length;
     const part = (cls, n, t) => el('span', { className: cls }, el('b', { textContent: `${fmt(n)} ${unit()}` }), ` ${t}`);
     const items = `${todo} item${todo === 1 ? '' : 's'}`;
     $('purseText').replaceChildren(...(state.budget > 0 ? [part('', state.budget, 'total'), part('', spent, 'spent'),
-      left < 0 ? part('over', -left, 'over budget') : part('left', left, todo ? `left for ${items}` : 'left')]
+      left < 0 ? part('over', -left, 'over budget') : part('left', left, todo ? `left for ${items}` : 'left'),
+      ...bought.unknown.map((u) => el('span', { className: 'over', textContent: `Your ${fmt(u.paid)} ${unit(u.paidIn)} purchase is not counted: ${[u.paidIn, state.currency].filter((c) => c !== 'exalted' && !(state.rates[c] > 0)).map((c) => `select ${c === 'chaos' ? 'Chaos' : 'Divine'} as the currency and enter its value in Exalted`).join(', then ')}.` }))]
       : ['Enter your total budget in the blue globe: each search gets its own maximum price.']));
     const bar = $('coinSpent').parentNode;
     bar.hidden = !(state.budget > 0);

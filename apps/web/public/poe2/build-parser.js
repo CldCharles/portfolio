@@ -133,6 +133,20 @@
   const isDone = (pref) => !!pref?.keep || typeof pref?.paid === 'number';
   const spentOf = (slots, prefs) => slots.reduce((n, s) => n + (prefs[s.key]?.keep ? 0 : prefs[s.key]?.paid || 0), 0);
 
+  // Ramène les achats dans la monnaie du budget. Sans taux connu, un achat n'est pas compté et il est signalé.
+  function convertPaid(slots, prefs, currency, rates) {
+    const rate = (c) => (c === 'exalted' ? 1 : Number(rates?.[c]) || 0);
+    const out = { ...prefs }, unknown = [];
+    for (const { key } of slots) {
+      const p = prefs[key], from = p?.paidIn || 'exalted';
+      if (!p || p.keep || !p.paid || from === currency) continue;
+      const ok = rate(from) > 0 && rate(currency) > 0;
+      if (!ok) unknown.push({ paid: p.paid, paidIn: from });
+      out[key] = { ...p, paid: ok ? (p.paid * rate(from)) / rate(currency) : 0 };
+    }
+    return { prefs: out, unknown };
+  }
+
   // Répartit ce qui reste du budget selon le poids de l'emplacement et la priorité choisie.
   function splitBudget(slots, total, prefs) {
     const left = Math.max(0, total - spentOf(slots, prefs));
@@ -146,7 +160,7 @@
     return slot.stats.map((s, i) => ({ s, i })).filter(({ s }) => !s.anoint).slice(0, count).map(({ i }) => i);
   }
 
-  const api = { stripMarkup, parseSlotText, parseBuild, pickVariant, slotsForLevel, splitBudget, spentOf, isDone, defaultStats };
+  const api = { stripMarkup, parseSlotText, parseBuild, pickVariant, slotsForLevel, splitBudget, convertPaid, spentOf, isDone, defaultStats };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PoeBuild = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -89,3 +89,16 @@ test('a Path of Building 2 code gives the level, class and equipped item values'
   await assert.rejects(hero.read('https://pobb.in/x'), /not a link/);
   await assert.rejects(hero.read(encode(xml('PathOfBuilding2')).slice(0, 200)), /incomplete/);
 });
+
+test('a share is converted before it is rounded, and purchases keep the currency they were paid in', () => {
+  assert.deepEqual(trade.capFor(0.032, 'divine', { divine: 1000 }), { price: 32, currency: 'exalted', every: true });
+  assert.deepEqual(trade.capFor(2, 'divine', {}), { price: 2, currency: 'divine', every: false });
+  const slots = [{ key: 'helmet' }, { key: 'ring' }];
+  const prefs = { helmet: { paid: 20, paidIn: 'exalted' }, ring: { paid: 1, paidIn: 'divine' } };
+  const known = guides.convertPaid(slots, prefs, 'divine', { divine: 100 });
+  assert.equal(guides.spentOf(slots, known.prefs), 1.2);
+  assert.deepEqual(known.unknown, []);
+  const unknown = guides.convertPaid(slots, prefs, 'exalted', {});
+  assert.equal(guides.spentOf(slots, unknown.prefs), 20);
+  assert.deepEqual(unknown.unknown, [{ paid: 1, paidIn: 'divine' }]);
+});
