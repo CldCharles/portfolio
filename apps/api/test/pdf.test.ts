@@ -110,6 +110,20 @@ function textOperatorsPerPage(pdf: Buffer): number[] {
   });
 }
 
+test('the PoE2 project stays on the site and out of the PDF', async () => {
+  const { db, repository } = openDatabase(':memory:');
+  try {
+    const cv = repository.read('fr')!;
+    const project = (url: string) => ({ id: 'entry-test', kind: 'project' as const, url, tags: ['WebGL'], startDate: null, endDate: null,
+      text: { locale: 'fr' as const, fallback: false, title: 'Projet', subtitle: '', description: 'Description' } });
+    const operators = async (url?: string) => textOperatorsPerPage(await generateCvPdf({ ...cv, entries: url ? [...cv.entries, project(url)] : cv.entries }, { compress: false }));
+    const without = await operators();
+    assert.deepEqual(await operators('https://joglapv.com/poe2'), without);
+    assert.deepEqual(await operators('https://joglapv.com/poe2/'), without);
+    assert.notDeepEqual(await operators('https://joglapv.com/cadrage'), without);
+  } finally { db.close(); }
+});
+
 test('pagination never leaves a page with only a title, a table header or a fragment of a row', async () => {
   const { db, repository } = openDatabase(':memory:');
   try {
